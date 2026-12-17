@@ -1,5 +1,5 @@
-// Sound, made with WebAudio (no sound files): wind that grows with speed, and the lift's clicks.
-// Browsers allow sound only after a tap, so start() is called from the menu buttons.
+// 音。音声ファイルは使わず、WebAudio で作る：速度に応じて大きくなる風切り音と、巻き上げのカチカチ音。
+// ブラウザはタップのあとでないと音を出させないので、start() はメニューのボタンから呼ぶ。
 (() => {
   const { quiet } = App.util;
   let ctx = null, wind = null, windFilter = null;
@@ -8,7 +8,7 @@
     if (ctx) return;
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      // two seconds of low, rumbling noise, looped
+      // 低くゴーッと鳴るノイズを2秒ぶん作り、くり返し鳴らす
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
       let l = 0;
       for (let i = 0; i < d.length; i++) {
@@ -38,7 +38,7 @@
     if (ctx && ctx.state === 'running') quiet(() => ctx.suspend());
   }
 
-  // one click of the lift chain
+  // 巻き上げのチェーンの、カチッという音1回
   function click() {
     if (!ctx) return;
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -51,7 +51,7 @@
     o.stop(ctx.currentTime + 0.04);
   }
 
-  // wind: louder and brighter the faster the train goes (v in m/s)
+  // 風切り音：列車が速いほど大きく、高い音にする（v は m/s）
   function setSpeed(v) {
     if (!ctx) return;
     wind.gain.setTargetAtTime(Math.min(0.7, (v / 28) ** 2 * 0.7), ctx.currentTime, 0.1);

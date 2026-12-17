@@ -1,18 +1,18 @@
-// Where the rider looks: the phone's tilt (gyro) when it reports one, otherwise dragging the screen.
-// A tap brings the view back to straight ahead.
+// 乗っている人が見る向き。スマホの傾き（ジャイロ）が取れればそれを使い、取れなければ画面のドラッグを使う。
+// タップすると、正面に戻る。
 (() => {
   const { V, clamp, toast } = App.util;
   const cfg = App.config.head;
 
   const head = new THREE.Quaternion();
-  let yaw = 0, pitch = 0;           // from dragging
+  let yaw = 0, pitch = 0;           // ドラッグで決まる向き
   let gyro = false, lastOrientation = null, wantRecenter = true;
 
-  /* ---------- gyro ---------- */
+  /* ---------- ジャイロ ---------- */
   const yawOffset = new THREE.Quaternion(), qDevice = new THREE.Quaternion(), qTmp = new THREE.Quaternion();
   const euler = new THREE.Euler();
   const Y = V(0, 1, 0), Z = V(0, 0, 1);
-  const SCREEN_BACK = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2); // -90° about x: look out of the back of the phone
+  const SCREEN_BACK = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2); // x 軸のまわりに -90°：スマホの背面の向きを見る
 
   addEventListener('deviceorientation', e => {
     if (e.alpha == null) return;
@@ -26,7 +26,7 @@
     euler.set(e.beta * d, e.alpha * d, -e.gamma * d, 'YXZ');
     qDevice.setFromEuler(euler).multiply(SCREEN_BACK).multiply(qTmp.setFromAxisAngle(Z, -screenAngle));
     if (wantRecenter) {
-      // take the current heading as straight ahead
+      // 今向いている方向を正面にする
       const y = new THREE.Euler().setFromQuaternion(qDevice, 'YXZ').y;
       yawOffset.setFromAxisAngle(Y, -y);
       wantRecenter = false;
@@ -34,7 +34,7 @@
     head.copy(yawOffset).multiply(qDevice);
   }
 
-  /* ---------- drag and tap ---------- */
+  /* ---------- ドラッグとタップ ---------- */
   const cv = App.world.renderer.domElement;
   let drag = null;
   cv.addEventListener('pointerdown', e => {
@@ -62,14 +62,14 @@
     drag = null;
   });
 
-  // The head's orientation relative to the cart, for this frame. The gyro is used only while riding.
+  // このフレームでの、車体に対する頭の向き。ジャイロを使うのは乗っている間だけ。
   function update(riding) {
     if (gyro && lastOrientation && riding) readGyro();
     else head.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
     return head;
   }
 
-  // Look straight ahead again.
+  // 正面に戻す。
   function reset() {
     yaw = pitch = 0;
     wantRecenter = true;

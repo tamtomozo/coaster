@@ -30,7 +30,7 @@ canvas {
   touch-action: none;
 }
 
-/* ---------- menu ---------- */
+/* ---------- メニュー ---------- */
 
 #menu {
   position: fixed;
@@ -123,7 +123,7 @@ small {
   line-height: 1.5;
 }
 
-/* ---------- while riding ---------- */
+/* ---------- 乗っている間 ---------- */
 
 #bar {
   position: fixed;
@@ -142,7 +142,7 @@ small {
   padding: 6px 14px;
 }
 
-/* the line between the two halves in goggle view */
+/* ゴーグル表示で、左右の画面を分ける線 */
 #div {
   position: fixed;
   top: 0;

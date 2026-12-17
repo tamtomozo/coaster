@@ -1,16 +1,16 @@
-// The train's progress round the course: waiting in the station, then riding at the precomputed
-// speeds until it is back. Moves the cart, and updates the sound and the dashboard.
+// コースを進む列車の状態。駅で止まり、前もって計算した速度で走り、駅に戻る。
+// 車体を動かし、音とメーターも更新する。
 (() => {
   const { V } = App.util;
   const cfg = App.config.ride, speed = App.config.speed;
   const course = App.course, { audio } = App;
   const { rig, drawDash } = App.cart;
-  const liftEnd = course.liftTop * course.step; // m from the station to the top of the lift
+  const liftEnd = course.liftTop * course.step; // 駅から巻き上げの頂上までの距離（m）
 
-  let s = 0;            // m from the station
-  let v = 0;            // m/s
-  let state = 'wait';   // 'wait' in the station, or 'ride'
-  let waitT = 4;        // seconds left in the station
+  let s = 0;            // 駅からの距離（m）
+  let v = 0;            // 速度（m/s）
+  let state = 'wait';   // 'wait' は駅で停車中、'ride' は走行中
+  let waitT = 4;        // 駅に止まっている残りの秒数
   let lap = 0;
   let lastClick = 0, dashT = 0;
   const pos = V(0, 0, 0), quat = new THREE.Quaternion();
@@ -46,7 +46,7 @@
     place();
     audio.setSpeed(v);
 
-    // the dashboard is redrawn a few times a second, not every frame
+    // メーターは毎フレームではなく、1秒に数回だけ描き直す
     dashT -= dt;
     if (dashT <= 0) {
       dashT = 0.15;
@@ -59,7 +59,7 @@
     }
   }
 
-  // back to the station, about to leave
+  // 駅に戻し、発車を待つ状態にする
   function restart() {
     s = 0;
     v = 0;
@@ -68,13 +68,13 @@
     lap = 0;
   }
 
-  // jump to s m from the station, moving
+  // 駅から x m の地点に移り、走行中にする
   function seek(x) {
     s = x;
     state = 'ride';
   }
 
-  // leave the station now (behind the menu, the train goes round without stopping)
+  // すぐに発車する（メニューの後ろでは、列車は止まらずに回り続ける）
   function skipWait() {
     if (state === 'wait') waitT = 0;
   }

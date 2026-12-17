@@ -1,14 +1,14 @@
-// Everything around the track: trees, distant mountains, clouds and the station.
-// Trees, mountains and clouds are scattered at random around the middle of the park.
+// 線路のまわりのもの：木、遠くの山、雲、駅。
+// 木と山と雲は、遊園地の真ん中のまわりにランダムに散らばらせる。
 (() => {
   const { V, rnd } = App.util;
   const { scene } = App.world;
   const C = App.config.colors;
   const { count: N, points: P } = App.course;
   const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion();
-  const CX = 60, CZ = -50; // middle of the park
+  const CX = 60, CZ = -50; // 遊園地の真ん中
 
-  // is (x, z) within d of the track, seen from above?
+  // 上から見て、(x, z) が線路から d 以内にあるか
   const nearTrack = (x, z, d) => {
     for (let i = 0; i < N; i += 8) {
       const dx = P[i].x - x, dz = P[i].z - z;
@@ -17,7 +17,7 @@
     return false;
   };
 
-  // trees, kept 9 m from the track
+  // 木。線路から 9 m は離す
   {
     const n = 520;
     const cone = new THREE.InstancedMesh(
@@ -39,9 +39,9 @@
     scene.add(cone, trunk);
   }
 
-  // mountains in a ring far away
+  // 遠くを輪のように囲む山
   {
-    const mat = new THREE.MeshPhongMaterial({ color: C.mountain, flatShading: true, shininess: 0, specular: 0 }); // Lambert has no flatShading in r128
+    const mat = new THREE.MeshPhongMaterial({ color: C.mountain, flatShading: true, shininess: 0, specular: 0 }); // r128 の Lambert には flatShading がない
     for (let k = 0; k < 16; k++) {
       const a = k / 16 * Math.PI * 2 + rnd(-.1, .1), r = rnd(900, 1250), h = rnd(140, 300);
       const m = new THREE.Mesh(new THREE.ConeGeometry(rnd(180, 300), h, 7), mat);
@@ -51,7 +51,7 @@
     }
   }
 
-  // clouds: squashed balls
+  // 雲：押しつぶした球
   {
     const n = 40;
     const im = new THREE.InstancedMesh(
@@ -65,7 +65,7 @@
     scene.add(im);
   }
 
-  // station: two platforms, a roof and six posts
+  // 駅：2つのホーム、屋根、6本の柱
   {
     const wall = new THREE.MeshLambertMaterial({ color: C.stationWall });
     const roof = new THREE.MeshLambertMaterial({ color: C.stationRoof });

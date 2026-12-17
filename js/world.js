@@ -1,4 +1,4 @@
-// The renderer and the scene's fixed backdrop: lights, fog, sky and ground.
+// 描画の準備と、シーンの動かない背景：光、霧、空、地面。
 (() => {
   const C = App.config.colors;
 
@@ -12,7 +12,7 @@
   sun.position.set(300, 500, 200);
   scene.add(sun);
 
-  // sky: a big sphere shaded from the horizon colour up to deep blue
+  // 空：大きな球の内側に、地平線の色から濃い青へのグラデーションをつける
   scene.add(new THREE.Mesh(
     new THREE.SphereGeometry(2600, 32, 16),
     new THREE.ShaderMaterial({
@@ -31,7 +31,7 @@
         'void main(){gl_FragColor=vec4(mix(b,a,pow(clamp(h,0.,1.),.6)),1.);}',
     })));
 
-  // ground, with a speckled grass texture drawn on a canvas
+  // 地面。canvas に描いた、まだら模様の芝生のテクスチャを貼る
   {
     const c = document.createElement('canvas');
     c.width = c.height = 128;

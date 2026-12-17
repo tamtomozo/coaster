@@ -1,26 +1,26 @@
-// Ties it together: the menu and buttons, the frame loop, and start-up. Loaded last.
+// 全体をまとめる：メニューとボタン、毎フレームの処理、起動。最後に読み込む。
 (() => {
   const { $, quiet, toast } = App.util;
   const { audio, head, ride, view } = App;
   const { camera } = App.cart;
 
-  let riding = false; // false while the menu is showing
+  let riding = false; // メニューを表示している間は false
 
-  /* ---------- frame loop ---------- */
+  /* ---------- 毎フレームの処理 ---------- */
   const clock = new THREE.Clock();
   function frame() {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!riding) ride.skipWait(); // behind the menu the train goes round without stopping
+    if (!riding) ride.skipWait(); // メニューの後ろでは、列車は止まらずに回り続ける
     ride.step(dt);
     camera.quaternion.copy(head.update(riding));
     view.render(view.stereo && riding);
   }
 
-  /* ---------- menu ---------- */
+  /* ---------- メニュー ---------- */
   function start(stereo) {
     audio.start();
-    // iPhone asks for permission to use the motion sensors; it must be asked from a tap
+    // iPhone では、モーションセンサーの使用許可を求める。許可はタップの中で求める必要がある
     if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) {
       quiet(() => DeviceOrientationEvent.requestPermission());
     }
@@ -60,8 +60,8 @@
   $('sw').onclick = () => view.setStereo(!view.stereo);
   $('lens').oninput = e => setLens(e.target.value);
 
-  /* ---------- start-up ---------- */
-  // When hosted with hot reload (window.claude.hot), the lens setting survives a reload.
+  /* ---------- 起動 ---------- */
+  // ホットリロードのある環境（window.claude.hot）では、再読み込みしても左右の画像の間隔を引き継ぐ。
   const hot = window.claude && window.claude.hot;
   function boot(saved) {
     if (saved && saved.k) setLens(Math.round(saved.k * 100));
@@ -72,7 +72,7 @@
     frame();
   }
 
-  // for debugging in the browser console: coaster.seek(450), coaster.info()
+  // ブラウザのコンソールでのデバッグ用：coaster.seek(450)、coaster.info()
   window.coaster = { len: App.course.length, seek: ride.seek, info: ride.info };
 
   if (hot && hot.ready) hot.ready(boot);

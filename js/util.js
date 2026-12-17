@@ -1,12 +1,12 @@
-// Small helpers shared by the other scripts.
+// ほかのスクリプトで共通に使う、小さな関数。
 (() => {
   const $ = id => document.getElementById(id);
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const rnd = (a, b) => a + Math.random() * (b - a);
 
-  // Runs f, ignoring both a thrown error and a rejected promise: for browser features
-  // (fullscreen, wake lock, sensor permission) that may be missing or refused.
+  // f を実行し、例外も、失敗した Promise も無視する。全画面表示、画面のスリープ防止、
+  // センサーの使用許可のように、ブラウザにない、または断られることがある機能に使う。
   const quiet = f => {
     try {
       const p = f();
@@ -14,7 +14,7 @@
     } catch (e) {}
   };
 
-  // A short message at the bottom of the screen.
+  // 画面の下に、短いメッセージを出す。
   let toastTimer;
   function toast(text) {
     const m = $('msg');

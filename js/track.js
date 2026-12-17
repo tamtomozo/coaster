@@ -1,4 +1,4 @@
-// The track itself: two rails, the spine tube under them, cross ties, and the supports that hold it up.
+// 線路そのもの：2本のレール、その下の背骨のパイプ、枕木、線路を支える支柱。
 (() => {
   const { V } = App.util;
   const { scene } = App.world;
@@ -6,12 +6,12 @@
   const { count: N, points: P, normals: Nn, rights: R, quats: Q } = App.course;
   const m4 = new THREE.Matrix4();
 
-  // centre of the spine tube at sample i
+  // 点 i での、背骨のパイプの中心
   const spine = i => P[i].clone().addScaledVector(Nn[i], -tk.spineDrop);
 
-  /* ---------- rails, spine and ties ---------- */
+  /* ---------- レール、背骨、枕木 ---------- */
   {
-    // a closed curve through f(i) for every `every`-th sample
+    // every 個おきの点 i について、f(i) を通る閉じた曲線
     const along = (f, every) => {
       const a = [];
       for (let i = 0; i < N; i += every) a.push(f(i));
@@ -37,23 +37,23 @@
     scene.add(ties);
   }
 
-  /* ---------- supports ---------- */
-  // Every 6 m where the spine is underneath, a column rises to its centre (so it meets it even
-  // on steep slopes); a column that would pass through another part of the track is left out.
-  // The loop gets a tall tower outside each flank, 2 m beyond its widest point and 3 m short of the loop's
-  // top, with struts to the spine every 6 m from the flank up to the top: level arms below the tower's top;
-  // above it a 1.5 m stub straight out from the spine, braced diagonally back to the tower's top
-  // (a brace aimed at the spine itself would graze the track just before reaching it).
-  // The spine runs on the outside of the loop, so all of this stays clear of the train.
+  /* ---------- 支柱 ---------- */
+  // 背骨が下側にあるところでは、6 m ごとに柱を背骨の中心まで立てる（急な斜面でも背骨に届くようにするため）。
+  // ほかの部分の線路を突き抜けてしまう柱は立てない。
+  // ループには、左右それぞれの外側に高い塔を立てる。塔はループのいちばん幅の広い点より 2 m 外側にあり、
+  // 高さはループの頂上より 3 m 低い。そこから頂上まで 6 m ごとに、背骨へ梁を渡す。塔の頂上より下では水平の腕、
+  // 上では背骨からまっすぐ外へ 1.5 m の短い腕を出し、その先から塔の頂上へ斜めの梁で支える
+  // （背骨そのものに向けた梁は、背骨に届く直前で線路をかすめてしまう）。
+  // 背骨はループの外側を通っているので、これらはどれも列車にぶつからない。
   function planSupports() {
     const columns = [], towers = [], struts = [];
 
-    // is any track sample within r of p?
+    // p から r 以内に、線路の点があるか
     const nearTrack = (p, r) => {
       for (let j = 0; j < N; j++) if (P[j].distanceToSquared(p) < r * r) return true;
       return false;
     };
-    // can a beam of radius r run from a to b without touching the track? Its last skipEnd m may touch.
+    // 半径 r の梁を、a から b まで線路に触れずに渡せるか。終わりの skipEnd m は触れてもよい。
     const fits = (a, b, r, skipEnd) => {
       const d = b.clone().sub(a), len = d.length();
       for (let u = 0; u <= len - skipEnd; u += 0.25) {
@@ -61,8 +61,8 @@
       }
       return true;
     };
-    // can a column stand at (x, z) up to height top without passing through the track?
-    // Samples next to sample i (the one it holds up, if any) do not count.
+    // (x, z) に高さ top までの柱を立てても、線路を突き抜けないか。
+    // 支える点 i（あれば）の近くの点は数えない。
     const clear = (x, z, top, i) => {
       for (let j = 0; j < N; j++) {
         const d = Math.abs(j - i);
@@ -73,18 +73,18 @@
       return true;
     };
 
-    // columns, wherever the track is high enough and not too steep
+    // 柱：線路が十分に高く、急すぎないところすべてに立てる
     for (let i = 0; i < N; i += 12) {
       const s = spine(i);
       if (s.y >= 1.6 && Nn[i].y > 0.45 && clear(s.x, s.z, s.y, i)) columns.push(s);
     }
 
-    // the loop's towers and struts
+    // ループの塔と梁
     const [la, lb] = App.course.loop;
     let top = la;
     for (let i = la; i <= lb; i++) if (Nn[i].y < Nn[top].y) top = i;
     for (const dir of [-1, 1]) {
-      // widest point of this flank: where the spine faces straight out
+      // こちら側でいちばん幅の広い点：背骨がまっすぐ外を向いているところ
       let w = top;
       for (let i = top; i >= la && i <= lb; i += dir) if (Math.abs(Nn[i].y) < Math.abs(Nn[w].y)) w = i;
       const out = V(-Nn[w].x, 0, -Nn[w].z).normalize();
@@ -96,14 +96,14 @@
       for (let i = top; i >= la && i <= lb && Nn[i].y < 0.45; i += 12 * dir) {
         const s = spine(i);
         if (s.y < tower.y) {
-          // level arm, which may touch the track only where it meets the spine
+          // 水平の腕。線路に触れてよいのは、背骨とつながるところだけ
           const a = V(tower.x, s.y, tower.z);
           if (fits(a, s, 0.75, 0.4)) struts.push([a, s]);
         } else {
-          // stub out from the spine, and a brace from its end to the tower's top
+          // 背骨から外へ出す短い腕と、その先から塔の頂上への斜めの梁
           const end = s.clone().addScaledVector(Nn[i], -1.5);
           if (fits(tower, end, 0.9, 0)) {
-            if (i !== top || dir < 0) struts.push([s, end]); // both flanks reach the top: one stub there
+            if (i !== top || dir < 0) struts.push([s, end]); // 頂上には左右どちらからも届くので、短い腕は1本だけ
             struts.push([tower, end]);
           }
         }

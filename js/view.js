@@ -1,11 +1,11 @@
-// Drawing a frame: one picture, or two side by side for the goggles.
+// 1フレームの描画。1画面か、ゴーグル用に左右に並べた2画面。
 (() => {
   const cfg = App.config.view;
   const { renderer, scene } = App.world;
   const { camera, stereoCamera } = App.cart;
 
-  let stereo = false;   // goggle view chosen
-  let lens = 1;         // spacing of the two pictures, 1 = each centred in its half of the screen
+  let stereo = false;   // ゴーグル表示を選んでいるか
+  let lens = 1;         // 左右の画像の間隔。1 なら、それぞれ画面の左右半分の中央に置く
 
   function resize() {
     const w = innerWidth, h = innerHeight;
@@ -24,7 +24,7 @@
   }
 
   const size = new THREE.Vector2();
-  // split: draw the two-picture goggle view (only while riding; the menu always shows one picture)
+  // split：ゴーグル用の2画面で描く（乗っている間だけ。メニューではいつも1画面）
   function render(split) {
     renderer.getSize(size);
     const w = size.x, h = size.y;
@@ -32,7 +32,7 @@
       scene.updateMatrixWorld();
       stereoCamera.update(camera);
       renderer.setScissorTest(true);
-      // each eye's picture is centred lens × a quarter of the screen from the middle
+      // それぞれの目の画像の中心は、画面の中央から lens × 画面の幅の 1/4 だけ離す
       const centres = [w / 2 - w / 4 * lens, w / 2 + w / 4 * lens];
       const eyes = [stereoCamera.cameraL, stereoCamera.cameraR];
       for (let e = 0; e < 2; e++) {
