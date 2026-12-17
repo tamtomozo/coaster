@@ -201,7 +201,7 @@ const nearTrack=(x,z,d)=>{for(let i=0;i<N;i+=8){const dx=P[i].x-x,dz=P[i].z-z;if
  while(k<n){const a=rnd(0,Math.PI*2),r=Math.sqrt(Math.random())*650,x=60+Math.cos(a)*r,z=-50+Math.sin(a)*r;if(nearTrack(x,z,9))continue;
   const s=rnd(0.7,1.6);m4.compose(V(x,2.4*s+3.5*s,z),q0,V(s,s,s));cone.setMatrixAt(k,m4);m4.compose(V(x,1.2*s,z),q0,V(s,s,s));trunk.setMatrixAt(k,m4);k++}
  scene.add(cone,trunk)}
-{const mm=new THREE.MeshLambertMaterial({color:0x6f8fa6,flatShading:true});
+{const mm=new THREE.MeshPhongMaterial({color:0x6f8fa6,flatShading:true,shininess:0,specular:0}); // Lambert has no flatShading in r128
  for(let k=0;k<16;k++){const a=k/16*Math.PI*2+rnd(-.1,.1),r=rnd(900,1250),h=rnd(140,300);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(180,300),h,7),mm);m.position.set(60+Math.cos(a)*r,h/2-5,-50+Math.sin(a)*r);m.rotation.y=rnd(0,3);scene.add(m)}}
 {const n=40,im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffffff}),n),q0=new THREE.Quaternion();
  for(let k=0;k<n;k++){const a=rnd(0,6.3),r=rnd(350,1100);m4.compose(V(60+Math.cos(a)*r,rnd(220,320),-50+Math.sin(a)*r),q0,V(rnd(25,50),rnd(6,10),rnd(15,30)));im.setMatrixAt(k,m4)}scene.add(im)}
@@ -218,7 +218,9 @@ const cart=new THREE.Group();rig.add(cart);
  const b=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);cart.add(o);return o};
  b(1.5,0.2,2.6,0,0.3,0.1,cm);b(0.12,0.55,2.4,-0.72,0.62,0.1,cm);b(0.12,0.55,2.4,0.72,0.62,0.1,cm);
  const nose=b(1.5,0.4,0.7,0,0.42,-1.2,cm);nose.rotation.x=-0.2;
- b(1.2,0.08,0.08,0,0.78,-0.45,dm);b(0.08,0.08,0.4,-0.45,0.78,-0.25,dm);b(0.08,0.08,0.4,0.45,0.78,-0.25,dm)}
+ // lap bar: low and close (58° below eye level), so it shows when looking down but stays out of the
+ // straight-ahead view even with the goggles' wider 85° field of view
+ b(1.2,0.07,0.07,0,0.66,-0.32,dm);b(0.07,0.07,0.3,-0.45,0.66,-0.17,dm);b(0.07,0.07,0.3,0.45,0.66,-0.17,dm)}
 const dc=document.createElement('canvas');dc.width=512;dc.height=192;const dx=dc.getContext('2d');
 const dtex=new THREE.CanvasTexture(dc);
 const dash=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.21),new THREE.MeshBasicMaterial({map:dtex}));
